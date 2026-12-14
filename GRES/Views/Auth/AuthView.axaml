@@ -12,66 +12,41 @@
           <auth:AuthViewModel/>
       </UserControl.DataContext>
       
-       <StackPanel VerticalAlignment="Center" 
-                  HorizontalAlignment="Center">
-        <StackPanel >
-          <StackPanel Spacing="20" VerticalAlignment="Center">
-             
-            <StackPanel IsVisible="{Binding IsRegistration}">
-               <Label 
-               Target="{Binding #NameTB}"
-               Content="Никнейм:"
-               Margin="0 0 0 5" />
-               <TextBox x:Name="NameTB" PlaceholderText="Введите свой никнейм" />            
-            </StackPanel>
-            <StackPanel>
-               <Label 
-               Target="{Binding #LoginTB}"
-               Content="Логин:"
-               Margin="0 0 0 5" />
-               <TextBox x:Name="LoginTB" PlaceholderText="Введите логин" />            
-             </StackPanel>
-             
-             <StackPanel>
-               <Label 
-               Target="{Binding #PasswordTB}"
-               Content="Пароль:"
-               Margin="0 0 0 5" />
-               <TextBox  x:Name="PasswordTB"
-                         PasswordChar="*" 
-                         PlaceholderText="Введите пароль" />       
-             </StackPanel>
-             
-             <Button 
-             HorizontalAlignment="Stretch" 
-             HorizontalContentAlignment="Center"
-             VerticalContentAlignment="Center"
-             Margin="0 15 0 0" 
-             Content="{Binding TextRequestButton}"/>
+      <StackPanel 
+      Orientation="Horizontal"
+      Spacing="5"
+      HorizontalAlignment="Center"
+      VerticalAlignment="Center">
+        <StackPanel>
+          <Border BorderBrush="Red" />
         </StackPanel>
-        
-        
-          <Border  
-          Margin="0 50 0 0"
-          Padding="0 20 0 0"
-          BorderThickness="0 2 0 0" 
-          BorderBrush="Red">
-            <StackPanel Spacing="10">
-              <StackPanel 
-              Orientation="Horizontal" 
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center"
-              Spacing="5">
-                <TextBlock Padding="0 7 0 0"
-                           Text="Нет аккаунта ?" />
-                <Button 
-                Content="{Binding TextSetAuthTypeButton}" 
-                Command="{Binding SetAuthTypeCommand}" />
+        <StackPanel>
+          <TextBlock Text="Если у вас не было еще аккаунта" />
+          <StackPanel>
+<SelectableTextBlock 
+          TextWrapping="Wrap"
+          IsVisible="{Binding IsVisibleToken}"
+          Text="{Binding Token}"/>
+          </StackPanel>
+          <Button 
+          IsVisible="{Binding IsVisibleGeneratedButton}"
+          Content="Создать идентификатор"
+          Command="{Binding GenerateTokenCommand}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Если у вас есть аккаунт" />
+          <StackPanel Orientation="Vertical" Spacing="10">
+              <StackPanel>
+                <TextBlock Text="Если вы связываете аккаунт с другим устройством" />
+                <Image/>
               </StackPanel>
-              <Button Content="Продолжить без профиля" />  
-            </StackPanel>
-          </Border>
-        
+              <StackPanel>
+                <TextBlock Text="Если вы восстанавливаете аккаунт" />
+                <Button 
+                Content="Импорт"
+                Command="{Binding ImportProfileFileCommand}" />
+              </StackPanel>
+          </StackPanel>
         </StackPanel>
       </StackPanel>
 </UserControl>

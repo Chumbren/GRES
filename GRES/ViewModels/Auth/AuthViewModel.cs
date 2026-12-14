@@ -1,55 +1,47 @@
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GRES.Services.Lifetime.Crypto;
+using GRES.Services.Lifetime.Windows;
 using GRES.Views.Auth;
 
 namespace GRES.ViewModels.Auth;
 
 public partial class AuthViewModel : ViewModelBase
 {
-    private const string TEXT_REQUEST_BUTTON_AUTHORIZATION = "Авторизироваться";
-    private const string TEXT_REQUEST_BUTTON_REGISTRATION = "Зарегистрироваться";
-
-    private const string TEXT_AUTH_TYPE_BUTTON_AUTHORIZATION = "Зарегистрируйтесь";
-    private const string TEXT_AUTH_TYPE_BUTTON_REGISTRATION = "Авторизируйтесь";
-
+    [ObservableProperty]
+    public partial bool IsVisibleGeneratedButton { get; set; } = true;
 
     [ObservableProperty]
-    public partial bool IsRegistration { get; set; } = false;
-
+    public partial bool IsVisibleToken { get; set; } = false;
+   
     [ObservableProperty]
-    public partial string TextSetAuthTypeButton { get; set; } = TEXT_AUTH_TYPE_BUTTON_AUTHORIZATION;
-    [ObservableProperty]
-    public partial string TextRequestButton {get; set;} = TEXT_REQUEST_BUTTON_AUTHORIZATION;
-    
+    public partial string Token { get; set; } = "";
 
-    
 
     [RelayCommand]
-    public void SetAuthType()
+    public void GenerateToken()
     {
-        TextRequestButton = IsRegistration 
-            ? TEXT_REQUEST_BUTTON_REGISTRATION
-            : TEXT_REQUEST_BUTTON_AUTHORIZATION;
-
-        TextSetAuthTypeButton = IsRegistration 
-            ? TEXT_AUTH_TYPE_BUTTON_REGISTRATION
-            : TEXT_AUTH_TYPE_BUTTON_AUTHORIZATION;
-        
-        IsRegistration = !IsRegistration;
+        var token = CryptografyService.GenerateToken();
+        IsVisibleGeneratedButton = false;
+        IsVisibleToken = true;
+        Token = token;
     }
 
     [RelayCommand]
-    public async Task Authorization()
+    public static async Task ImportProfileFile()
     {
-        
-    }
+        MainViewModel? mainViewModel = null;
+        if(Application.Current is {} application)
+            mainViewModel = ((App)application).GetMainViewModel();
 
-    [RelayCommand]
-    public async Task Registration()
-    {
-        
+        if(mainViewModel is null)
+            return;
+
+        var bytes = await mainViewModel.ShowFileDialog();
     }
 }

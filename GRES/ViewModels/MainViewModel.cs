@@ -46,4 +46,13 @@ public partial class MainViewModel(Platform platform, WindowService? windowServi
         else
             Environment.Exit(0);
     }
+
+    public async Task<byte[]> ShowFileDialog()
+    {
+        if(_windowService is null)
+            return [];
+
+        var bytes = await _windowService.ShowFileDialog();
+        return bytes;
+    }
 }

@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using GRES.Services.Lifetime;
@@ -56,7 +57,7 @@ public partial class App : Application
             singleViewPlatform.MainView = GetMobileView(singleViewPlatform, _mainViewModel);
         }
         
-        _lifetimeServiceProvider = InjectionLifetimeServices();
+        _lifetimeServiceProvider = InjectionLifetimeServices();    
 
         base.OnFrameworkInitializationCompleted();
     }
@@ -109,31 +110,44 @@ public partial class App : Application
         return services.BuildServiceProvider();
     }
 
-    private ServiceProvider InjectionLifetimeServices()
+    private ServiceProvider? InjectionLifetimeServices()
     {
-        if(_platform == null || _mainViewModel == null)
-            throw new PlatformNotSupportedException();
+        ServiceProvider? provider = null;
+        if(_platform != null && _mainViewModel != null)
+        {
+            var services = new ServiceCollection();
+            services.AddSingleton(_platform);
+            services.AddSingleton(_mainViewModel);
+            services.AddSingleton<WindowService>();
+            provider = services.BuildServiceProvider();            
+        }
 
-        var services = new ServiceCollection();
-        services.AddSingleton(_platform);
-        services.AddSingleton(_mainViewModel);
-        return services.BuildServiceProvider();
+        return provider;
     }
 
 
-    private ILifetimeService? GetLifetimeService<TLifetime>() 
+    internal TLifetime? GetLifetimeService<TLifetime>() 
         where TLifetime : ILifetimeService
     {
         if(_lifetimeServiceProvider == null)
-            return null;
+            return default;
 
         return _lifetimeServiceProvider.GetService<TLifetime>();
+    }
+
+    internal TPreInitilization? GetPreInitilizationService<TPreInitilization>() 
+        where TPreInitilization : IPreInitilizationService
+    {
+        if(_preInitilizationServiceProvider == null)
+            return default;
+
+        return _preInitilizationServiceProvider.GetService<TPreInitilization>();
     }
 
     internal MainViewModel GetMainViewModel()
     {
         ArgumentNullException.ThrowIfNull(_mainViewModel);
-        return (MainViewModel)_mainViewModel;
+        return _mainViewModel;
     }
 
     internal Platform GetPlatform()
@@ -142,16 +156,6 @@ public partial class App : Application
         return _platform;
     }
 
-    private IPreInitilizationService? GetPreInitilizationService<TPreInitilization>() 
-        where TPreInitilization : IPreInitilizationService
-    {
-        if(_preInitilizationServiceProvider == null)
-            return null;
-
-        return _preInitilizationServiceProvider.GetService<TPreInitilization>();
-    }
-
-    
 
     private void DestroyServiceProviders(object? sender, ControlledApplicationLifetimeExitEventArgs e)
     {

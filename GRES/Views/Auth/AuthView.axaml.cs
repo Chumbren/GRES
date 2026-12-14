@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
+using GRES.Services.Lifetime.Windows;
 using GRES.ViewModels;
+using GRES.ViewModels.Auth;
 namespace GRES.Views.Auth;
 
 public partial class AuthView : UserControl
