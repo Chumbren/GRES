@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -13,7 +14,10 @@ public partial class BaseCrossPlatformControl : UserControl
         if(application == null || application is not App app)
             return;
 
-        var currentPlatform = app.GetPlatform();
+        var currentPlatform = app.Platform;
+        
+        ArgumentNullException.ThrowIfNull(currentPlatform);
+
         bool isEquilsPlatform = currentPlatform.Type == typePlatform && 
                             (os == OS.All || currentPlatform.OS == os); 
 

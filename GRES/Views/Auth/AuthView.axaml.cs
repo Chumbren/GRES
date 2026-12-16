@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using GRES.Services.Lifetime.Windows;
 using GRES.ViewModels;
@@ -11,5 +12,11 @@ public partial class AuthView : UserControl
     public AuthView()
     {
         InitializeComponent();
+    }
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        if(DataContext is AuthViewModel vm)
+            vm.CreateQRCode();
     }
 }

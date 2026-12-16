@@ -14,7 +14,7 @@ public partial class HomeViewModel : ViewModelBase
     {
         MainViewModel? mainViewModel = null;
         if(Application.Current is {} application)
-            mainViewModel = ((App)application).GetMainViewModel();
+            mainViewModel = ((App)application).MainViewModel;
 
         mainViewModel?.ToggleMaximize();
     }
@@ -24,7 +24,7 @@ public partial class HomeViewModel : ViewModelBase
     {
         MainViewModel? mainViewModel = null;
         if(Application.Current is {} application)
-            mainViewModel = ((App)application).GetMainViewModel();
+            mainViewModel = ((App)application).MainViewModel;
 
         mainViewModel?.Minimize();
     }
@@ -34,7 +34,7 @@ public partial class HomeViewModel : ViewModelBase
     {
         MainViewModel? mainViewModel = null;
         if(Application.Current is {} application)
-            mainViewModel = ((App)application).GetMainViewModel();
+            mainViewModel = ((App)application).MainViewModel;
 
         mainViewModel?.Close();
     }

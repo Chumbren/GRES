@@ -2,15 +2,16 @@ using System;
 using System.Security.Cryptography;
 using GRES.Services.Lifetime.PlatformServices;
 
-namespace GRES.Services.Lifetime.Crypto;
+namespace GRES.Services.PreInitilization.Crypto;
 
-public class CryptografyService(Platform platform):ILifetimeService
+public class CryptografyService:IPreInitilizationService
 {
-    public Platform Platform { get; set; } = platform;
-
-    public static string GenerateToken()
+    #pragma warning disable CA1822
+    public string GenerateToken()
     {
         string token = RandomNumberGenerator.GetHexString(stringLength: 255);
         return token;
     } 
+    #pragma warning restore CA1822
+
 }

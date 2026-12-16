@@ -1,47 +1,118 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GRES.Services.Lifetime.Crypto;
-using GRES.Services.Lifetime.Windows;
-using GRES.Views.Auth;
+using GRES.Services.Lifetime.PlatformServices;
+using GRES.Services.PreInitilization.Crypto;
+using GRES.ViewModels.Home;
 
 namespace GRES.ViewModels.Auth;
 
 public partial class AuthViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    public partial bool IsVisibleGeneratedButton { get; set; } = true;
+    private const string QR_CODE_TEXT = "GRESS";
+    private const int QR_CODE_PIXELS = 300;
 
     [ObservableProperty]
-    public partial bool IsVisibleToken { get; set; } = false;
+    public partial bool IsGenerateKey { get; set; } = false;
    
     [ObservableProperty]
-    public partial string Token { get; set; } = "";
+    public partial string Key { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string Nickname {get; set; } = "";
+
+    [ObservableProperty]
+    public partial Bitmap? QR { get; set; } = null;
 
 
     [RelayCommand]
-    public void GenerateToken()
-    {
-        var token = CryptografyService.GenerateToken();
-        IsVisibleGeneratedButton = false;
-        IsVisibleToken = true;
-        Token = token;
-    }
-
-    [RelayCommand]
-    public static async Task ImportProfileFile()
+    private void Auth()
     {
         MainViewModel? mainViewModel = null;
         if(Application.Current is {} application)
-            mainViewModel = ((App)application).GetMainViewModel();
+            mainViewModel = ((App)application).MainViewModel;
+        
+        if(mainViewModel == null)
+            return;
+        
+        mainViewModel.Page = new HomeViewModel();
+    }
 
-        if(mainViewModel is null)
+    [RelayCommand]
+    private void GenerateKey()
+    {
+        CryptografyService? cryptografyService = null;
+        if(Application.Current is {} application)
+            cryptografyService = ((App)application).GetPreInitilizationService<CryptografyService>();
+
+        if(cryptografyService is null)
             return;
 
-        var bytes = await mainViewModel.ShowFileDialog();
+        var token = cryptografyService.GenerateToken();
+        IsGenerateKey = true;
+        Key = token;
+    }
+
+    [RelayCommand]
+    private static async Task ImportProfileFile()
+    {
+        FileDialogService? dialogService = null;
+        if(Application.Current is {} application)
+            dialogService = ((App)application).GetLifetimeService<FileDialogService>();
+
+        if(dialogService is null)
+            return;
+        
+        FilePickerFileType sptFilter = new("SecretProfileToken")
+        {
+            Patterns = ["*.spt"],
+            //Позже указазать и сделать тип для файл пикера когда apple будет доступен
+            AppleUniformTypeIdentifiers = ["public.data"],
+            MimeTypes = ["application/x-spt"]
+        };
+
+        var bytes = await dialogService.ShowFileDialog([sptFilter]);
+    }
+
+    [RelayCommand]
+    private async Task CopyKeyAsync()
+    {
+        ClipboardService? clipboardService = null;
+        if(Application.Current is {} application)
+            clipboardService = ((App)application).GetLifetimeService<ClipboardService>();
+
+        if(clipboardService is null)
+            return;
+        
+        await clipboardService.SaveAsync(Key);
+    }
+
+    internal void CreateQRCode()
+    {
+        QRCodeService? qrCodeService = null;
+        if(Application.Current is {} application)
+            qrCodeService = ((App)application).GetPreInitilizationService<QRCodeService>();
+
+        if(qrCodeService is null)
+            return;
+
+        QR = GetQRCode(qrCodeService);
+    }
+
+    private static Bitmap GetQRCode(QRCodeService qrCodeService)
+    {
+        var qr = qrCodeService.Create(QR_CODE_TEXT, QR_CODE_PIXELS);
+
+        using MemoryStream stream = new(qr);
+        var bitmap = new Bitmap(stream);
+        
+        return bitmap;
     }
 }

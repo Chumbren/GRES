@@ -4,7 +4,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="using:GRES.Views"
         xmlns:authViews="using:GRES.Views.Auth"
-        xmlns:authVM="using:GRES.ViewModels.Auth"
         xmlns:homeView="using:GRES.Views.Home"
         xmlns:homeVM="using:GRES.ViewModels.Home"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -13,17 +12,12 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="GRES"
         >
-           <views:MainView />
+
     <Window.Background>
         <SolidColorBrush Color="#1e1e1e" />
     </Window.Background>
-    <Window.DataTemplates>
-       <DataTemplate DataType="{x:Type authVM:AuthViewModel}">
-           <authViews:AuthView />
-       </DataTemplate>
-       <DataTemplate DataType="{x:Type homeVM:HomeViewModel}">
-           <homeView:HomeView />
-       </DataTemplate>
-       
-    </Window.DataTemplates>
+
+    <!-- Главный отображаемый контент -->
+    <views:MainView />
+
 </Window>

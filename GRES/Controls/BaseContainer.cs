@@ -7,7 +7,6 @@ namespace GRES.Controls;
 public abstract class BaseContainer : StackPanel
 {
     private readonly Action<Control>[]? _loadedActions;
-    private readonly bool _isSingleLoaded;
     public BaseContainer(object? dataContext, 
         Action<Control>[]? loadedActions = null)
     {

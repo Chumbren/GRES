@@ -1,10 +1,7 @@
 <Solution>
-  <!-- Временно отключаем Android, чтобы не спамил ошибками SDK -->
-  <!-- 
-  <Project Path="GRES.Android/GRES.Android.csproj">
-    <Deploy />
-  </Project> 
-  -->
+  <Folder Name="/Modules/">
+    <Project Path="Modules/GRES.Security/GRES.Security.csproj" />
+  </Folder>
   <Project Path="GRES.Desktop/GRES.Desktop.csproj" />
   <Project Path="GRES/GRES.csproj" />
 </Solution>

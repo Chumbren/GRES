@@ -1,17 +1,14 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
-using System.Xml.Serialization;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using GRES.Services.Lifetime;
 using GRES.Services.Lifetime.PlatformServices;
 using GRES.Services.Lifetime.Windows;
 using GRES.ViewModels.Auth;
-using GRES.Views;
-using GRES.Views.Auth;
 
 namespace GRES.ViewModels;
 
@@ -19,6 +16,9 @@ namespace GRES.ViewModels;
 public partial class MainViewModel(Platform platform, WindowService? windowService) 
     : ViewModelBase, ILifetimeService
 {
+    [ObservableProperty]
+    public partial ViewModelBase Page  { get; set; } = new AuthViewModel(); 
+
     private readonly WindowService? _windowService = windowService;
     private readonly Platform _platform = platform;
 
@@ -45,14 +45,5 @@ public partial class MainViewModel(Platform platform, WindowService? windowServi
             singleViewPlatform.MainView = null;
         else
             Environment.Exit(0);
-    }
-
-    public async Task<byte[]> ShowFileDialog()
-    {
-        if(_windowService is null)
-            return [];
-
-        var bytes = await _windowService.ShowFileDialog();
-        return bytes;
     }
 }

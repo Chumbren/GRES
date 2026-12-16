@@ -7,6 +7,7 @@ using GRES.Services.Lifetime;
 using GRES.Services.Lifetime.PlatformServices;
 using GRES.Services.Lifetime.Windows;
 using GRES.Services.PreInitilization;
+using GRES.Services.PreInitilization.Crypto;
 using GRES.ViewModels;
 using GRES.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,12 +16,11 @@ namespace GRES;
 
 public partial class App : Application
 {
-    private Platform? _platform = null; 
-    private MainViewModel? _mainViewModel = null;
     private ServiceProvider? _preInitilizationServiceProvider = null;
     private ServiceProvider? _lifetimeServiceProvider = null;
 
-
+    public Platform? Platform {get; private set;} = null; 
+    public MainViewModel? MainViewModel {get; private set;} = null; 
 
     public override void Initialize()
     {
@@ -36,12 +36,12 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            _platform = GetDesktopPlatform();
+            Platform = GetDesktopPlatform(desktop);
               
             MainWindow window = new();
-            WindowService windowService = new(_platform, window);
-            _mainViewModel = new MainViewModel(_platform, windowService);
-            window.DataContext = _mainViewModel;
+            WindowService windowService = new(Platform, window);
+            MainViewModel = new MainViewModel(Platform, windowService);
+            window.DataContext = MainViewModel;
             desktop.MainWindow = window;
             
             desktop.Exit += DestroyServiceProviders;
@@ -52,9 +52,9 @@ public partial class App : Application
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
         {
-            _platform = GetMobilePlatform();
-            _mainViewModel = new MainViewModel(_platform, null);
-            singleViewPlatform.MainView = GetMobileView(singleViewPlatform, _mainViewModel);
+            Platform = GetMobilePlatform(singleViewPlatform);
+            MainViewModel = new MainViewModel(Platform, null);
+            singleViewPlatform.MainView = GetMobileView(singleViewPlatform, MainViewModel);
         }
         
         _lifetimeServiceProvider = InjectionLifetimeServices();    
@@ -62,7 +62,7 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static Platform GetDesktopPlatform()
+    private static Platform GetDesktopPlatform(IClassicDesktopStyleApplicationLifetime desktop)
     {
         OS? os = null;
         TypePlatform typePlatform = TypePlatform.Desktop;
@@ -76,7 +76,7 @@ public partial class App : Application
         if(os == null)
             throw new PlatformNotSupportedException("ОС не поддерживается");
         
-        var platform = new Platform(typePlatform, (OS)os);
+        var platform = new Platform(typePlatform, (OS)os, desktop);
         return platform;
     }
 
@@ -88,7 +88,7 @@ public partial class App : Application
         };
     }
 
-    private static Platform GetMobilePlatform()
+    private static Platform GetMobilePlatform(ISingleViewApplicationLifetime singleViewApplication)
     {
         OS? os = null;
         TypePlatform typePlatform = TypePlatform.Mobile;
@@ -98,27 +98,28 @@ public partial class App : Application
             os = OS.IOS;
         
         if(os == null)
-            throw new ArgumentNullException("ОС не поддерживается");
+            throw new ArgumentNullException(nameof(singleViewApplication), "ОС не поддерживается");
         
-        var platform = new Platform(typePlatform, (OS)os);
+        var platform = new Platform(typePlatform, (OS)os, singleViewApplication);
         return platform;
     }
 
     private static ServiceProvider InjectionPreInitilizationServices()
     {
         var services = new ServiceCollection();
+        services.RegisterPreInitilization();
         return services.BuildServiceProvider();
     }
 
     private ServiceProvider? InjectionLifetimeServices()
     {
         ServiceProvider? provider = null;
-        if(_platform != null && _mainViewModel != null)
+        if(Platform != null && MainViewModel != null)
         {
             var services = new ServiceCollection();
-            services.AddSingleton(_platform);
-            services.AddSingleton(_mainViewModel);
-            services.AddSingleton<WindowService>();
+            services.AddSingleton(Platform);
+            services.AddSingleton(MainViewModel);
+            services.RegisterLifetime();
             provider = services.BuildServiceProvider();            
         }
 
@@ -135,6 +136,7 @@ public partial class App : Application
         return _lifetimeServiceProvider.GetService<TLifetime>();
     }
 
+
     internal TPreInitilization? GetPreInitilizationService<TPreInitilization>() 
         where TPreInitilization : IPreInitilizationService
     {
@@ -142,18 +144,6 @@ public partial class App : Application
             return default;
 
         return _preInitilizationServiceProvider.GetService<TPreInitilization>();
-    }
-
-    internal MainViewModel GetMainViewModel()
-    {
-        ArgumentNullException.ThrowIfNull(_mainViewModel);
-        return _mainViewModel;
-    }
-
-    internal Platform GetPlatform()
-    {
-        ArgumentNullException.ThrowIfNull(_platform);
-        return _platform;
     }
 
 

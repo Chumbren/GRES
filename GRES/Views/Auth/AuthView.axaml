@@ -17,36 +17,81 @@
       Spacing="5"
       HorizontalAlignment="Center"
       VerticalAlignment="Center">
+
+        <!-- Левая дизайн панель -->
         <StackPanel>
           <Border BorderBrush="Red" />
         </StackPanel>
+
+        <!-- Блок с созданием или восстановлением аккаунта по мастер ключу -->
         <StackPanel>
           <TextBlock Text="Если у вас не было еще аккаунта" />
+          
+          <!-- Создание аккаунта -->
           <StackPanel>
-<SelectableTextBlock 
-          TextWrapping="Wrap"
-          IsVisible="{Binding IsVisibleToken}"
-          Text="{Binding Token}"/>
+          
+            <!-- Ввод никнейма -->
+            <StackPanel>
+              <Label 
+              Content="Никнейм:" 
+              Target="{Binding #nickname_tb}"/>
+              <TextBox 
+              x:Name="nickname_tb"
+              Text="{Binding Nickname}"
+              PlaceholderText="Введите никнейм"/>
+            </StackPanel>
+            
+            <!-- Сгенерированый токен -->
+            <StackPanel IsVisible="{Binding IsGenerateKey}">
+              
+              <!-- Кнопки управления мастер ключом -->
+              <Border>
+                <StackPanel 
+                Spacing="5" 
+                Orientation="Horizontal">
+                  <Button Command="{Binding GenerateKey}">
+                    <Image/>
+                  </Button>
+                  <Button Command="{Binding CopyKeyCommand}">
+                    <Image/>
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <!-- Мастер ключ ввиде текста -->
+              <Border Width="300">
+                <SelectableTextBlock 
+                TextWrapping="Wrap"
+                Text="{Binding Key}"/>
+              </Border>
+            </StackPanel>
+
+            <Button 
+            IsVisible="{Binding !IsGenerateKey}"
+            Content="Создать мастер ключ"
+            Command="{Binding GenerateKeyCommand}" />
+            <Button
+            IsVisible="{Binding IsGenerateKey}"
+            Content="Вход"
+            Command="{Binding AuthCommand}"/>
           </StackPanel>
-          <Button 
-          IsVisible="{Binding IsVisibleGeneratedButton}"
-          Content="Создать идентификатор"
-          Command="{Binding GenerateTokenCommand}" />
-        </StackPanel>
-        <StackPanel>
-          <TextBlock Text="Если у вас есть аккаунт" />
-          <StackPanel Orientation="Vertical" Spacing="10">
-              <StackPanel>
-                <TextBlock Text="Если вы связываете аккаунт с другим устройством" />
-                <Image/>
-              </StackPanel>
-              <StackPanel>
+  
+          <!-- Импорт аккаунта по файлу -->
+          <StackPanel>
                 <TextBlock Text="Если вы восстанавливаете аккаунт" />
                 <Button 
                 Content="Импорт"
                 Command="{Binding ImportProfileFileCommand}" />
-              </StackPanel>
           </StackPanel>
+        
+        </StackPanel>
+
+        <!-- Восстановление аккаунта по QR коду -->
+        <StackPanel>
+            <StackPanel>
+                <TextBlock Text="Если вы связываете аккаунт с другим устройством" />
+                <Image Width="200" Source="{Binding QR}"/>
+            </StackPanel>
         </StackPanel>
       </StackPanel>
 </UserControl>
