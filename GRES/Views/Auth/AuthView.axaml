@@ -29,50 +29,71 @@
           
           <!-- Создание аккаунта -->
           <StackPanel>
-          
-            <!-- Ввод никнейма -->
-            <StackPanel>
-              <Label 
-              Content="Никнейм:" 
-              Target="{Binding #nickname_tb}"/>
-              <TextBox 
-              x:Name="nickname_tb"
-              Text="{Binding Nickname}"
-              PlaceholderText="Введите никнейм"/>
-            </StackPanel>
-            
-            <!-- Сгенерированый токен -->
-            <StackPanel IsVisible="{Binding IsGenerateKey}">
-              
-              <!-- Кнопки управления мастер ключом -->
-              <Border>
-                <StackPanel 
-                Spacing="5" 
-                Orientation="Horizontal">
-                  <Button Command="{Binding GenerateKey}">
-                    <Image/>
-                  </Button>
-                  <Button Command="{Binding CopyKeyCommand}">
-                    <Image/>
-                  </Button>
+
+            <!-- Блок ввода и создания данных аккаунта -->
+            <StackPanel 
+            Margin="0 15"
+            Width="350"
+            Spacing="5"
+            Orientation="Vertical">
+
+              <!-- Поле никнейма -->
+              <StackPanel >
+                <Label 
+                Content="Никнейм:" 
+                Target="{Binding #nickname_tb}"/>
+                <TextBox 
+                x:Name="nickname_tb"
+                Text="{Binding Nickname}"
+                PlaceholderText="Введите никнейм"/>
+              </StackPanel>
+
+              <!-- Поле мастер ключа -->
+              <StackPanel>
+                <Label
+                Content="Мастер ключ:"
+                Target="{Binding #master_key_stbl}"/>
+
+                <!-- Сгенерированый токен -->
+                <StackPanel IsVisible="{Binding IsGenerateKey}">
+
+                  <!-- Кнопки управления мастер ключом -->
+                  <Border>
+                    <StackPanel 
+                    Spacing="5" 
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+                      <Button Command="{Binding GenerateKeyCommand}">
+                        <Image/>
+                      </Button>
+                      <Button Command="{Binding CopyKeyCommand}">
+                        <Image/>
+                      </Button>
+                    </StackPanel>
+                  </Border>
+
+                  <!-- Мастер ключ ввиде текста -->
+                  <Border>
+                    <SelectableTextBlock 
+                    x:Name="master_key_stbl"
+                    TextWrapping="Wrap"
+                    Text="{Binding Key}"/>
+                  </Border>
                 </StackPanel>
-              </Border>
 
-              <!-- Мастер ключ ввиде текста -->
-              <Border Width="300">
-                <SelectableTextBlock 
-                TextWrapping="Wrap"
-                Text="{Binding Key}"/>
-              </Border>
+                <Button 
+                IsVisible="{Binding !IsGenerateKey}"
+                Content="Создать мастер ключ"
+                Command="{Binding GenerateKeyCommand}" />
+              </StackPanel>
             </StackPanel>
 
-            <Button 
-            IsVisible="{Binding !IsGenerateKey}"
-            Content="Создать мастер ключ"
-            Command="{Binding GenerateKeyCommand}" />
+            <!-- Кнопка для входа в аккаунт при условии что все данные заполнены -->
             <Button
-            IsVisible="{Binding IsGenerateKey}"
-            Content="Вход"
+            Width="250"
+            HorizontalAlignment="Center"
+            HorizontalContentAlignment="Center"
+            Content="Создать аккаунт"
             Command="{Binding AuthCommand}"/>
           </StackPanel>
   

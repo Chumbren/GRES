@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -10,12 +12,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GRES.Services.Lifetime.PlatformServices;
 using GRES.Services.PreInitilization.Crypto;
+using GRES.Services.PreInitilization.Network;
 using GRES.ViewModels.Home;
 
 namespace GRES.ViewModels.Auth;
 
 public partial class AuthViewModel : ViewModelBase
 {
+    private string? _address = "NULL";
     private const string QR_CODE_TEXT = "GRESS";
     private const int QR_CODE_PIXELS = 300;
 
@@ -30,7 +34,6 @@ public partial class AuthViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial Bitmap? QR { get; set; } = null;
-
 
     [RelayCommand]
     private void Auth()
@@ -94,7 +97,19 @@ public partial class AuthViewModel : ViewModelBase
         await clipboardService.SaveAsync(Key);
     }
 
-    internal void CreateQRCode()
+    private async Task SetLocalIPAddressAsync()
+    {
+        NetworkService? networkService = null;
+        if(Application.Current is {} application)
+            networkService = ((App)application).GetPreInitilizationService<NetworkService>();
+
+        if(networkService is null)
+            return;
+
+        _address = await networkService.GetLocalAddressAsync();
+    }
+
+    internal async Task CreateQRCodeAsync()
     {
         QRCodeService? qrCodeService = null;
         if(Application.Current is {} application)
@@ -102,14 +117,20 @@ public partial class AuthViewModel : ViewModelBase
 
         if(qrCodeService is null)
             return;
+        
+        await SetLocalIPAddressAsync();
 
-        QR = GetQRCode(qrCodeService);
+        if(_address == null)
+            return;
+
+        QR = GetQRCode(qrCodeService, _address);
     }
 
-    private static Bitmap GetQRCode(QRCodeService qrCodeService)
-    {
-        var qr = qrCodeService.Create(QR_CODE_TEXT, QR_CODE_PIXELS);
+    
 
+    private static Bitmap GetQRCode(QRCodeService qrCodeService, string address)
+    {        
+        var qr = qrCodeService.Create(address, QR_CODE_PIXELS);
         using MemoryStream stream = new(qr);
         var bitmap = new Bitmap(stream);
         
