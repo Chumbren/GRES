@@ -13,5 +13,6 @@
     <Application.Styles>
         <FluentTheme />
         <dialogHostAvalonia:DialogHostStyles />
+        <StyleInclude Source="/Assets/Styles/Main.axaml" />
     </Application.Styles>
 </Application>

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using GRES.Services.Lifetime;
+using GRES.Services.Lifetime.Navigation;
 using GRES.Services.Lifetime.PlatformServices;
 using GRES.Services.Lifetime.Windows;
 using GRES.Services.PreInitilization;
@@ -119,6 +120,7 @@ public partial class App : Application
             var services = new ServiceCollection();
             services.AddSingleton(Platform);
             services.AddSingleton(MainViewModel);
+            services.AddSingleton<INavigator>(MainViewModel);
             services.RegisterLifetime();
             provider = services.BuildServiceProvider();            
         }

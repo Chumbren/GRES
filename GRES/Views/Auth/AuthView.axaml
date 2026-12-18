@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:auth="using:GRES.ViewModels.Auth"
-             
+             xmlns:components="using:GRES.Views.Auth"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="GRES.Views.Auth.AuthView"
              x:DataType="auth:AuthViewModel">
@@ -26,93 +26,19 @@
         <!-- Блок с созданием или восстановлением аккаунта по мастер ключу -->
         <StackPanel>
           <TextBlock Text="Если у вас не было еще аккаунта" />
-          
-          <!-- Создание аккаунта -->
-          <StackPanel>
-
-            <!-- Блок ввода и создания данных аккаунта -->
-            <StackPanel 
-            Margin="0 15"
-            Width="350"
-            Spacing="5"
-            Orientation="Vertical">
-
-              <!-- Поле никнейма -->
-              <StackPanel >
-                <Label 
-                Content="Никнейм:" 
-                Target="{Binding #nickname_tb}"/>
-                <TextBox 
-                x:Name="nickname_tb"
-                Text="{Binding Nickname}"
-                PlaceholderText="Введите никнейм"/>
-              </StackPanel>
-
-              <!-- Поле мастер ключа -->
-              <StackPanel>
-                <Label
-                Content="Мастер ключ:"
-                Target="{Binding #master_key_stbl}"/>
-
-                <!-- Сгенерированый токен -->
-                <StackPanel IsVisible="{Binding IsGenerateKey}">
-
-                  <!-- Кнопки управления мастер ключом -->
-                  <Border>
-                    <StackPanel 
-                    Spacing="5" 
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right">
-                      <Button Command="{Binding GenerateKeyCommand}">
-                        <Image/>
-                      </Button>
-                      <Button Command="{Binding CopyKeyCommand}">
-                        <Image/>
-                      </Button>
-                    </StackPanel>
-                  </Border>
-
-                  <!-- Мастер ключ ввиде текста -->
-                  <Border>
-                    <SelectableTextBlock 
-                    x:Name="master_key_stbl"
-                    TextWrapping="Wrap"
-                    Text="{Binding Key}"/>
-                  </Border>
-                </StackPanel>
-
-                <Button 
-                IsVisible="{Binding !IsGenerateKey}"
-                Content="Создать мастер ключ"
-                Command="{Binding GenerateKeyCommand}" />
-              </StackPanel>
-            </StackPanel>
-
-            <!-- Кнопка для входа в аккаунт при условии что все данные заполнены -->
-            <Button
-            Width="250"
-            HorizontalAlignment="Center"
-            HorizontalContentAlignment="Center"
-            Content="Создать аккаунт"
-            Command="{Binding AuthCommand}"/>
+          <components:AuthCreateAccountView/>
+        <!-- Импорт аккаунта по файлу -->
+        <StackPanel>
+          <TextBlock Text="Если вы восстанавливаете аккаунт" />
+          <Button 
+          Content="Импорт"
+          Command="{Binding ImportProfileFileCommand}" />
           </StackPanel>
-  
-          <!-- Импорт аккаунта по файлу -->
-          <StackPanel>
-                <TextBlock Text="Если вы восстанавливаете аккаунт" />
-                <Button 
-                Content="Импорт"
-                Command="{Binding ImportProfileFileCommand}" />
-          </StackPanel>
-        
         </StackPanel>
 
-        <!-- Восстановление аккаунта по QR коду -->
+        <!-- Присоеденения аккаунта к другому устройству по QR коду-->
         <StackPanel>
-            <StackPanel>
-                <TextBlock Text="Если вы связываете аккаунт с другим устройством" />
-                <Image Width="200" Source="{Binding QR}"/>
-            </StackPanel>
+          <components:AuthMoveOtherDeviceAccountView/>
         </StackPanel>
       </StackPanel>
 </UserControl>

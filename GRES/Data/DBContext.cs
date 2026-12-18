@@ -4,32 +4,33 @@ using Microsoft.EntityFrameworkCore;
 using GRES.Services.Lifetime.PlatformServices;
 using System.IO;
 
-namespace GRES.Data.DB;
+namespace GRES.Data;
 
-public class LocalDBContext : DbContext
+public class DBContext : DbContext
 {
-    private readonly Platform  _platform;
-    public DbSet<Game> Games => Set<Game>();
-    public LocalDBContext(Platform platform) 
+    public DbSet<User> Users => Set<User>();
+    // public DbSet<Game> Games => Set<Game>();
+    public DBContext() 
     {
-        _platform = platform; 
         Database.EnsureCreated();
     }
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {}
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     { 
-        string path = GetOrCreatePathLocalDB();
-        optionsBuilder.UseSqlite($"DataSource={path}");
+        string path = GetOrCreatePathForDB();
+        optionsBuilder.UseSqlite($"Data Source={path}");
     }
-    private static string GetOrCreatePathLocalDB()
+    
+    private static string GetOrCreatePathForDB()
     {
         string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         string dbFolder = Path.Combine(appDataPath, "GRES");
         Directory.CreateDirectory(dbFolder);
-        string dbPath = Path.Combine(dbFolder, "local.db");
+        string dbPath = Path.Combine(dbFolder, "database.db");
 
         return dbPath;
     }
-
-    
 }

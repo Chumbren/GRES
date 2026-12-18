@@ -1,10 +1,18 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace GRES.Data.Models;
 
 public class User
 {
-    public string Name {get; set;} = "";
-    public string Login {get; set;} = "";
-    public string PasswordHash {get; set;} = "";
+    public int Id { get; set; }
+
+    [Required]
+    [MaxLength(255)]
+    public string Nickname { get; set; } = "";
+
+    [Required]
+    [MaxLength(256)]
+    public string MasterKeyHash { get; set; } = null!;
 }

@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GRES.Services.Lifetime;
+using GRES.Services.Lifetime.Navigation;
 using GRES.Services.Lifetime.PlatformServices;
 using GRES.Services.Lifetime.Windows;
 using GRES.ViewModels.Auth;
@@ -14,7 +15,7 @@ namespace GRES.ViewModels;
 
 
 public partial class MainViewModel(Platform platform, WindowService? windowService) 
-    : ViewModelBase, ILifetimeService
+    : ViewModelBase, ILifetimeService, INavigator
 {
     [ObservableProperty]
     public partial ViewModelBase Page  { get; set; } = new AuthViewModel(); 

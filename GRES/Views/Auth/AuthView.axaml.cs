@@ -13,10 +13,4 @@ public partial class AuthView : UserControl
     {
         InitializeComponent();
     }
-
-    protected override async void OnLoaded(RoutedEventArgs e)
-    {
-        if(DataContext is AuthViewModel vm)
-           await vm.CreateQRCodeAsync();
-    }
 }

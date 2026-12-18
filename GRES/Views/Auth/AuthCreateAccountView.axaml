@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:GRES.ViewModels.Auth"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="GRES.Views.Auth.AuthCreateAccountView"
+             x:DataType="vm:AuthCreateAccountViewModel">
+
+     <UserControl.DataContext>
+       <vm:AuthCreateAccountViewModel/>
+     </UserControl.DataContext>
+     <!-- Создание аккаунта -->
+     <StackPanel>
+
+       <!-- Блок ввода и создания данных аккаунта -->
+       <StackPanel 
+       Margin="0 15"
+       Width="350"
+       Spacing="5"
+       Orientation="Vertical">
+
+         <!-- Поле никнейма -->
+         <StackPanel >
+           <Label 
+           Content="Никнейм:" 
+           Target="{Binding #nickname_tb}"/>
+           <TextBox 
+           x:Name="nickname_tb"
+           Text="{Binding Nickname}"
+           PlaceholderText="Введите никнейм"/>
+         </StackPanel>
+
+         <!-- Поле мастер ключа -->
+         <StackPanel>
+           <Label
+           Content="Мастер ключ:"
+           Target="{Binding #master_key_stbl}"/>
+
+           <!-- Сгенерированый токен -->
+           <StackPanel IsVisible="{Binding IsGenerateKey}">
+
+             <!-- Кнопки управления мастер ключом -->
+             <Border>
+               <StackPanel 
+               Spacing="5" 
+               Orientation="Horizontal"
+               HorizontalAlignment="Right">
+                 <Button Command="{Binding GenerateKeyCommand}">
+                   <Image/>
+                 </Button>
+                 <Button Command="{Binding CopyKeyCommand}">
+                   <Image/>
+                 </Button>
+               </StackPanel>
+             </Border>
+
+             <!-- Мастер ключ ввиде текста -->
+             <Border>
+               <SelectableTextBlock 
+               x:Name="master_key_stbl"
+               TextWrapping="Wrap"
+               Text="{Binding Key}"/>
+             </Border>
+           </StackPanel>
+
+           <Button 
+           IsVisible="{Binding !IsGenerateKey}"
+           Content="Создать мастер ключ"
+           Command="{Binding GenerateKeyCommand}" />
+         </StackPanel>
+       </StackPanel>
+
+       <!-- Кнопка для входа в аккаунт при условии что все данные заполнены -->
+       <Button
+       Width="250"
+       HorizontalAlignment="Center"
+       HorizontalContentAlignment="Center"
+       Content="Создать аккаунт"
+       Command="{Binding RegistrationCommand}"/>
+     </StackPanel>
+</UserControl>
